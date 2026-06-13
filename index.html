@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVA & RATMIR // DESTINATION: CALIFORNIA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Rubik+Bubbles&family=Syne:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ffeef4 0%, #ffd6e8 50%, #ffbccc 100%);
+            --candy-pink: #ff479c;
+            --deep-pink: #cc1b6f;
+            --glass-white: rgba(255, 255, 255, 0.18);
+            --glass-border: rgba(255, 255, 255, 0.55);
+            --text-main: #4a152d;
+            --shimmer-pos: 0%;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 12px;
+            background: #ffeef4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--candy-pink);
+            border-radius: 6px;
+            border: 3px solid #ffeef4;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .site-container {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+        }
+
+        /* ===================================================
+           ЖИДКОЕ СТЕКЛО — оптимизированная версия
+           - contain: layout style paint -> изолирует перерисовку
+           - will-change -> подсказка GPU заранее создать слой
+           - translateZ(0) -> аппаратное ускорение композитинга
+           - fallback через @supports для браузеров без backdrop-filter
+        =================================================== */
+        .liquid-glass {
+            background: var(--glass-white);
+            /* SVG-фильтр даёт реальное преломление фона сквозь стекло,
+               blur+saturate добавляют мягкость и насыщенность того,
+               что просвечивает */
+            backdrop-filter: url(#liquid-distort) blur(6px) saturate(170%);
+            -webkit-backdrop-filter: blur(14px) saturate(170%);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 
+                0 20px 40px rgba(255, 71, 156, 0.12),
+                inset 0 1px 1px rgba(255, 255, 255, 0.9),
+                inset 0 -6px 16px rgba(255, 71, 156, 0.08);
+            position: relative;
+            overflow: hidden;
+            contain: layout style paint;
+            transform: translateZ(0);
+            will-change: backdrop-filter, transform, background-position;
+        }
+
+        /* Fallback: если backdrop-filter не поддерживается вообще
+           (старые WebView/Android-браузеры), делаем фон менее
+           прозрачным, чтобы текст оставался читаемым без блюра */
+        @supports not (backdrop-filter: blur(1px)) {
+            .liquid-glass {
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+        }
+
+        /* Верхний "блик" стекла */
+        .liquid-glass::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 40%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+            border-radius: 30px 30px 0 0;
+        }
+
+        /* Переливающийся хроматический блик, который двигается
+           при скролле через CSS-переменную --shimmer-pos */
+        .liquid-glass::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            opacity: 0.5;
+            background: linear-gradient(
+                115deg,
+                transparent 20%,
+                rgba(255, 180, 220, 0.35) calc(var(--shimmer-pos) - 8%),
+                rgba(180, 220, 255, 0.35) var(--shimmer-pos),
+                rgba(255, 230, 180, 0.35) calc(var(--shimmer-pos) + 8%),
+                transparent 80%
+            );
+            background-size: 250% 250%;
+        }
+
+        .bubble-title {
+            font-family: 'Rubik Bubbles', display;
+            color: var(--candy-pink);
+            text-shadow: 3px 3px 0px #ffffff;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        /* Хедер */
+        .hero-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .hero-section .bubble-title {
+            font-size: 4.5rem;
+            margin-bottom: 10px;
+        }
+
+        .hero-subtitle {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            color: var(--deep-pink);
+            text-transform: uppercase;
+        }
+
+        /* Таймзоны */
+        .time-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 650px) {
+            .time-grid { grid-template-columns: 1fr; }
+            .hero-section .bubble-title { font-size: 3rem; }
+            .ticket { flex-direction: column; }
+            .ticket-right { border-left: none !important; border-top: 2px dashed rgba(255, 71, 156, 0.3); padding-top: 20px !important; }
+        }
+
+        /* На слабых/мобильных устройствах снижаем интенсивность блюра —
+           это самый дорогой по GPU параметр. Эффект сохраняется,
+           но рендерится заметно быстрее. */
+        @media (max-width: 768px) {
+            .liquid-glass {
+                backdrop-filter: blur(10px) saturate(150%);
+                -webkit-backdrop-filter: blur(10px) saturate(150%);
+            }
+        }
+
+        /* Уважаем настройки пользователя: если включена экономия
+           анимаций/прозрачности — убираем блюр совсем */
+        @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+            .liquid-glass {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                background: rgba(255, 255, 255, 0.9);
+            }
+        }
+
+        .time-card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .time-card h3 {
+            font-family: 'Rubik Bubbles', display;
+            font-size: 2rem;
+            color: var(--deep-pink);
+            margin-bottom: 5px;
+        }
+
+        .time-location {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: rgba(74, 21, 45, 0.6);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .day-night-indicator {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: var(--candy-pink);
+        }
+
+        .digital-clock {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: #ffffff;
+            color: var(--candy-pink);
+            padding: 10px 20px;
+            border-radius: 14px;
+            display: inline-block;
+            box-shadow: 0 8px 16px rgba(255, 71, 156, 0.1);
+        }
+
+        /* ПОСАДОЧНЫЙ ТАЛОН */
+        .ticket {
+            display: flex;
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px solid #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(255, 71, 156, 0.1);
+            overflow: hidden;
+        }
+
+        .ticket-left {
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .ticket-right {
+            padding: 30px;
+            background: rgba(255, 71, 156, 0.05);
+            border-left: 2px dashed rgba(255, 71, 156, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            min-width: 180px;
+        }
+
+        .ticket-route {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .airport-code {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--deep-pink);
+        }
+
+        .route-arrow {
+            font-size: 1.5rem;
+            color: var(--candy-pink);
+        }
+
+        .ticket-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            font-size: 0.85rem;
+        }
+
+        .meta-label {
+            color: rgba(74, 21, 45, 0.6);
+            text-transform: uppercase;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .meta-value {
+            font-weight: 800;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        .barcode {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(90deg, #4a152d 2px, transparent 2px, #4a152d 4px, transparent 4px, #4a152d 5px, transparent 8px, #4a152d 12px);
+            background-size: 15px 100%;
+            opacity: 0.7;
+        }
+
+        /* ТАЙМЕРЫ ОБРАТНОГО И ПРЯМОГО ОТСЧЕТА */
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .countdown-item {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 15px;
+            min-width: 80px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(255, 71, 156, 0.08);
+        }
+
+        .countdown-val {
+            font-family: 'Rubik Bubbles', display;
+            font-size: 2.2rem;
+            color: var(--candy-pink);
+        }
+
+        .countdown-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-main);
+            opacity: 0.6;
+        }
+
+        /* ПЛАНЫ */
+        .plans-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .plan-item {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 18px;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+        .plan-item:hover {
+            transform: scale(1.02);
+        }
+
+        .plan-number {
+            font-family: 'Rubik Bubbles', display;
+            font-size: 1.5rem;
+            color: var(--candy-pink);
+        }
+
+        .plan-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-grow: 1;
+            padding-left: 20px;
+        }
+
+        .plan-status {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.8rem;
+            background: var(--candy-pink);
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        /* Декоративные световые пятна — статичные, не анимируются,
+           поэтому почти не влияют на производительность.
+           На мобильных уменьшаем размер и блюр, т.к. это тоже filter. */
+        .soft-light {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,105,180,0.4) 60%, transparent 100%);
+            filter: blur(20px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @media (max-width: 768px) {
+            .soft-light {
+                filter: blur(12px);
+            }
+        }
+
+        footer {
+            text-align: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--deep-pink);
+            letter-spacing: 2px;
+            padding-bottom: 40px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG-фильтр преломления для эффекта жидкого стекла.
+         display:none не используем (некоторые браузеры тогда не
+         применяют фильтр), поэтому делаем 0x0 и скрываем визуально -->
+    <svg width="0" height="0" style="position:absolute; overflow:hidden;">
+        <filter id="liquid-distort" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+
+    <div class="soft-light" style="width: 400px; height: 400px; top: -100px; left: -100px;"></div>
+    <div class="soft-light" style="width: 500px; height: 500px; bottom: -100px; right: -100px;"></div>
+
+    <div class="site-container">
+        
+        <!-- ХЕДЕР -->
+        <header class="hero-section">
+            <h1 class="bubble-title">Eva & Ratmir</h1>
+            <div class="hero-subtitle">California Dreaming</div>
+        </header>
+
+        <!-- БЛОК 1: ЧАСЫ -->
+        <section class="liquid-glass">
+            <div class="time-grid">
+                <div class="time-card">
+                    <h3>Eva</h3>
+                    <div class="time-location">California // USA</div>
+                    <div class="day-night-indicator" id="daynight-eva">Загрузка...</div>
+                    <div class="digital-clock" id="clock-eva">00:00:00</div>
+                </div>
+                <div class="time-card">
+                    <h3>Ratmir</h3>
+                    <div class="time-location">Kostanay // KZ</div>
+                    <div class="day-night-indicator" id="daynight-ratmir">Загрузка...</div>
+                    <div class="digital-clock" id="clock-ratmir">00:00:00</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК: СКОЛЬКО МЫ УЖЕ ОБЩАЕМСЯ -->
+        <section class="liquid-glass" style="text-align: center;">
+            <h2 class="bubble-title" style="font-size: 2.2rem; margin-bottom: 10px;">Talking For</h2>
+            <p style="font-weight: 700; color: var(--deep-pink); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;">Время с момента первого сообщения (7 июня 21:21):</p>
+            
+            <div class="countdown-container">
+                <div class="countdown-item"><div class="countdown-val" id="talk-days">00</div><div class="countdown-label">Дней</div></div>
+                <div class="countdown-item"><div class="countdown-val" id="talk-hours">00</div><div class="countdown-label">Часов</div></div>
+                <div class="countdown-item"><div class="countdown-val" id="talk-mins">00</div><div class="countdown-label">Мин</div></div>
+                <div class="countdown-item"><div class="countdown-val" id="talk-secs">00</div><div class="countdown-label">Сек</div></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: ПОСАДОЧНЫЙ ТАЛОН -->
+        <section class="liquid-glass">
+            <h2 class="bubble-title" style="font-size: 2.2rem; margin-bottom: 25px; text-align: center;">Boarding Pass</h2>
+            <div class="ticket">
+                <div class="ticket-left">
+                    <div class="ticket-route">
+                        <div>
+                            <div class="meta-label">From</div>
+                            <div class="airport-code">KST</div>
+                        </div>
+                        <div class="route-arrow">✦ ─── ✦</div>
+                        <div style="text-align: right;">
+                            <div class="meta-label">To</div>
+                            <div class="airport-code">LAX</div>
+                        </div>
+                    </div>
+                    <div class="ticket-meta">
+                        <div>
+                            <div class="meta-label">Passenger</div>
+                            <div class="meta-value">RATMIR</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">Host Node</div>
+                            <div class="meta-value">EVA</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">Class</div>
+                            <div class="meta-value">TWINS</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">Status</div>
+                            <div class="meta-value">CONFIRMED</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ticket-right">
+                    <div style="text-align: center; width: 100%;">
+                        <div class="meta-label">Seat</div>
+                        <div class="airport-code" style="font-size: 2rem;">01A</div>
+                    </div>
+                    <div class="barcode"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: ТЕПЕРЬ ПРОСТО СТИЛЬНЫЙ SOON (ОБНОВЛЕНО!) -->
+        <section class="liquid-glass" style="text-align: center;">
+            <h2 class="bubble-title" style="font-size: 2.2rem; margin-bottom: 10px;">Time Left</h2>
+            <p style="font-weight: 700; color: var(--deep-pink); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 15px;">До встречи в Калифорнии:</p>
+            
+            <div class="bubble-title" style="font-size: 4.5rem; letter-spacing: 3px;">SOON</div>
+        </section>
+
+        <!-- БЛОК 4: ПЛАНЫ -->
+        <section class="liquid-glass">
+            <h2 class="bubble-title" style="font-size: 2.2rem; margin-bottom: 25px; text-align: center;">CA Trip Plans</h2>
+            <div class="plans-list">
+                <div class="plan-item">
+                    <span class="plan-number">01</span>
+                    <span class="plan-name">Встреча в аэропорту</span>
+                    <span class="plan-status">SOON</span>
+                </div>
+                <div class="plan-item">
+                    <span class="plan-number">02</span>
+                    <span class="plan-name">Закаты на побережье Тихого океана</span>
+                    <span class="plan-status">READY</span>
+                </div>
+                <div class="plan-item">
+                    <span class="plan-number">03</span>
+                    <span class="plan-name">Роуд-трип по калифорнийским хайвеям</span>
+                    <span class="plan-status">LOADED</span>
+                </div>
+                <div class="plan-item">
+                    <span class="plan-number">04</span>
+                    <span class="plan-name">Бесконечные разговоры без разницы во времени</span>
+                    <span class="plan-status">CORE</span>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            ✦ West Coast x Central Asia // 2026 ✦
+        </footer>
+
+    </div>
+
+    <script>
+        function updateClocks() {
+            const options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            
+            const dateEva = new Date();
+            const timeEvaStr = new Intl.DateTimeFormat('ru-RU', { ...options, timeZone: 'America/Los_Angeles' }).format(dateEva);
+            document.getElementById('clock-eva').textContent = timeEvaStr + ' PST';
+            
+            const hourEva = parseInt(new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', hour12: false, timeZone: 'America/Los_Angeles' }).format(dateEva));
+            document.getElementById('daynight-eva').textContent = (hourEva >= 6 && hourEva < 18) ? '☀️ Сейчас День' : '🌙 Сейчас Ночь';
+
+            const dateRatmir = new Date();
+            const timeRatmirStr = new Intl.DateTimeFormat('ru-RU', { ...options, timeZone: 'Asia/Almaty' }).format(dateRatmir);
+            document.getElementById('clock-ratmir').textContent = timeRatmirStr + ' KST';
+            
+            const hourRatmir = parseInt(new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', hour12: false, timeZone: 'Asia/Almaty' }).format(dateRatmir));
+            document.getElementById('daynight-ratmir').textContent = (hourRatmir >= 6 && hourRatmir < 18) ? '☀️ Сейчас День' : '🌙 Сейчас Ночь';
+        }
+
+        // Дата начала общения: 7 июня 2026, 21:21
+        const startDate = new Date(2026, 5, 7, 21, 21, 0); 
+
+        function updateTimers() {
+            const now = new Date();
+
+            // Прямой отсчет (Сколько общаемся)
+            const diffTalk = now - startDate;
+            const tDays = Math.floor(diffTalk / (1000 * 60 * 60 * 24));
+            const tHours = Math.floor((diffTalk / (1000 * 60 * 60)) % 24);
+            const tMins = Math.floor((diffTalk / (1000 * 60)) % 60);
+            const tSecs = Math.floor((diffTalk / 1000) % 60);
+
+            document.getElementById('talk-days').textContent = tDays.toString().padStart(2, '0');
+            document.getElementById('talk-hours').textContent = tHours.toString().padStart(2, '0');
+            document.getElementById('talk-mins').textContent = tMins.toString().padStart(2, '0');
+            document.getElementById('talk-secs').textContent = tSecs.toString().padStart(2, '0');
+        }
+
+        setInterval(() => { updateClocks(); updateTimers(); }, 1000);
+        updateClocks();
+        updateTimers();
+
+        // === Эффект "переливания" стекла при скролле ===
+        // Двигаем CSS-переменную --shimmer-pos в зависимости от
+        // позиции скролла и положения каждого блока на экране,
+        // создавая эффект пробегающего по стеклу радужного блика.
+        const glassPanels = document.querySelectorAll('.liquid-glass');
+
+        function updateShimmer() {
+            const viewportH = window.innerHeight;
+            glassPanels.forEach(panel => {
+                const rect = panel.getBoundingClientRect();
+                // 0 -> панель внизу экрана, 1 -> панель ушла наверх
+                const progress = 1 - (rect.top + rect.height / 2) / (viewportH + rect.height);
+                const clamped = Math.min(1, Math.max(0, progress));
+                const pos = (clamped * 220 - 60).toFixed(1); // от -60% до 160%
+                panel.style.setProperty('--shimmer-pos', pos + '%');
+            });
+        }
+
+        let shimmerTicking = false;
+        function onScrollOrResize() {
+            if (!shimmerTicking) {
+                shimmerTicking = true;
+                requestAnimationFrame(() => {
+                    updateShimmer();
+                    shimmerTicking = false;
+                });
+            }
+        }
+
+        window.addEventListener('scroll', onScrollOrResize, { passive: true });
+        window.addEventListener('resize', onScrollOrResize);
+        updateShimmer();
+    </script>
+</body>
+</html>
